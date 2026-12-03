@@ -1,1 +1,7 @@
 Assignment 1: 3.5/3.5 Excellent!
+
+
+Assignment 2: 2.25/3
+
+- Incomplete or no model of kitchen
+- Fixed base does not support complete model of kitchen
