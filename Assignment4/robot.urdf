@@ -1,0 +1,240 @@
+<?xml version="1.0"?>
+<robot name="tutorial4_kitchen_mobile_manipulator">
+  <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+  <material name="dark"><color rgba="0.2 0.2 0.2 1"/></material>
+  <material name="blue"><color rgba="0.1 0.4 0.8 1"/></material>
+  <material name="red"><color rgba="0.9 0.1 0.1 1"/></material>
+  <material name="wood"><color rgba="0.78 0.64 0.43 1"/></material>
+  <material name="white"><color rgba="0.95 0.95 0.95 1"/></material>
+  <material name="steel"><color rgba="0.55 0.62 0.67 1"/></material>
+  <material name="tile"><color rgba="0.85 0.85 0.82 1"/></material>
+  <material name="wall"><color rgba="0.93 0.92 0.88 1"/></material>
+  <material name="green"><color rgba="0.4 0.75 0.45 1"/></material>
+
+  <link name="world"/>
+  <link name="kitchen_frame"/>
+  <joint name="world_to_kitchen" type="fixed">
+    <parent link="world"/>
+    <child link="kitchen_frame"/>
+    <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+  </joint>
+
+  <!-- ===================== MOBILE BASE: planar (x, z, yaw) + wheels ===================== -->
+  <link name="base_x_link"/>
+  <link name="base_z_link"/>
+  <joint name="base_x" type="prismatic">
+    <parent link="kitchen_frame"/><child link="base_x_link"/>
+    <origin xyz="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="0" upper="3.0" effort="500" velocity="1.0"/>
+  </joint>
+  <joint name="base_z" type="prismatic">
+    <parent link="base_x_link"/><child link="base_z_link"/>
+    <origin xyz="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-1.2" upper="1.2" effort="500" velocity="1.0"/>
+  </joint>
+  <link name="base">
+    <inertial><mass value="25.0"/><origin xyz="0 0.225 0"/><inertia ixx="1" iyy="1" izz="1" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0.225 0"/><geometry><box size="0.50 0.25 0.30"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="0.15 0.40 0"/><geometry><box size="0.06 0.10 0.10"/></geometry><material name="grey"/></visual>
+    <collision><origin xyz="0 0.225 0"/><geometry><box size="0.50 0.25 0.30"/></geometry></collision>
+  </link>
+  <joint name="base_yaw" type="revolute">
+    <parent link="base_z_link"/><child link="base"/>
+    <origin xyz="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-3.14159" upper="3.14159" effort="100" velocity="1.5"/>
+  </joint>
+
+  <link name="wheel_fl">
+    <visual><geometry><cylinder radius="0.10" length="0.04"/></geometry><material name="dark"/></visual>
+    <visual><origin xyz="0.05 0 0.021"/><geometry><box size="0.02 0.01 0.005"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="wheel_fl_joint" type="continuous">
+    <parent link="base"/><child link="wheel_fl"/><origin xyz="0.18 0.10 0.17"/><axis xyz="0 0 1"/>
+    <mimic joint="base_x" multiplier="-10.0" offset="0"/>
+  </joint>
+  <link name="wheel_fr">
+    <visual><geometry><cylinder radius="0.10" length="0.04"/></geometry><material name="dark"/></visual>
+    <visual><origin xyz="0.05 0 0.021"/><geometry><box size="0.02 0.01 0.005"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="wheel_fr_joint" type="continuous">
+    <parent link="base"/><child link="wheel_fr"/><origin xyz="0.18 0.10 -0.17"/><axis xyz="0 0 1"/>
+    <mimic joint="base_x" multiplier="-10.0" offset="0"/>
+  </joint>
+  <link name="wheel_rl">
+    <visual><geometry><cylinder radius="0.10" length="0.04"/></geometry><material name="dark"/></visual>
+    <visual><origin xyz="0.05 0 0.021"/><geometry><box size="0.02 0.01 0.005"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="wheel_rl_joint" type="continuous">
+    <parent link="base"/><child link="wheel_rl"/><origin xyz="-0.18 0.10 0.17"/><axis xyz="0 0 1"/>
+    <mimic joint="base_x" multiplier="-10.0" offset="0"/>
+  </joint>
+  <link name="wheel_rr">
+    <visual><geometry><cylinder radius="0.10" length="0.04"/></geometry><material name="dark"/></visual>
+    <visual><origin xyz="0.05 0 0.021"/><geometry><box size="0.02 0.01 0.005"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="wheel_rr_joint" type="continuous">
+    <parent link="base"/><child link="wheel_rr"/><origin xyz="-0.18 0.10 -0.17"/><axis xyz="0 0 1"/>
+    <mimic joint="base_x" multiplier="-10.0" offset="0"/>
+  </joint>
+  <!-- wheels roll without slipping: phi_w = -x_base / r_w (r_w = 0.10 m) -> multiplier -10 (valid for straight driving along x, E8) -->
+
+  <!-- ===================== 3-DOF ARM + CLAW GRIPPER ===================== -->
+  <link name="link1">
+    <inertial><mass value="3.0"/><origin xyz="0.45 0 0"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.225 0 0"/><geometry><box size="0.45 0.05 0.05"/></geometry><material name="blue"/></visual>
+  </link>
+  <joint name="q1" type="revolute">
+    <parent link="base"/><child link="link1"/><origin xyz="0.15 0.45 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="60" velocity="2.0"/>
+  </joint>
+  <link name="link2">
+    <inertial><mass value="2.0"/><origin xyz="0.40 0 0"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.20 0 0"/><geometry><box size="0.40 0.045 0.045"/></geometry><material name="blue"/></visual>
+  </link>
+  <joint name="q2" type="revolute">
+    <parent link="link1"/><child link="link2"/><origin xyz="0.45 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="40" velocity="2.0"/>
+  </joint>
+  <link name="gripper">
+    <inertial><mass value="0.5"/><origin xyz="0.12 0 0"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <!-- palm / mounting bar -->
+    <visual><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.04 0.12"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="q3" type="revolute">
+    <parent link="link2"/><child link="gripper"/><origin xyz="0.40 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="10" velocity="3.0"/>
+  </joint>
+
+  <link name="finger_left">
+    <visual><origin xyz="0.05 0 0.005"/><geometry><box size="0.10 0.04 0.01"/></geometry><material name="dark"/></visual>
+    <collision><origin xyz="0.05 0 0.005"/><geometry><box size="0.10 0.04 0.01"/></geometry></collision>
+  </link>
+  <joint name="finger_left_joint" type="prismatic">
+    <parent link="gripper"/><child link="finger_left"/><origin xyz="0.04 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="0.010" upper="0.050" effort="30" velocity="0.2"/>
+  </joint>
+
+  <link name="finger_right">
+    <visual><origin xyz="0.05 0 -0.005"/><geometry><box size="0.10 0.04 0.01"/></geometry><material name="dark"/></visual>
+    <collision><origin xyz="0.05 0 -0.005"/><geometry><box size="0.10 0.04 0.01"/></geometry></collision>
+  </link>
+  <joint name="finger_right_joint" type="prismatic">
+    <parent link="gripper"/><child link="finger_right"/><origin xyz="0.04 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-0.050" upper="-0.010" effort="30" velocity="0.2"/>
+    <mimic joint="finger_left_joint" multiplier="-1.0" offset="0"/>
+  </joint>
+
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed"><parent link="gripper"/><child link="tcp"/><origin xyz="0.12 0 0"/></joint>
+
+  <!-- ===================== KITCHEN ENVIRONMENT ===================== -->
+  <link name="floor">
+    <visual><geometry><box size="3.2 0.02 3.0"/></geometry><material name="tile"/></visual>
+    <collision><geometry><box size="3.2 0.02 3.0"/></geometry></collision>
+  </link>
+  <joint name="floor_fixed" type="fixed"><parent link="kitchen_frame"/><child link="floor"/><origin xyz="1.6 -0.01 0"/></joint>
+
+  <link name="wall_back">
+    <visual><geometry><box size="3.2 2.5 0.02"/></geometry><material name="wall"/></visual>
+    <collision><geometry><box size="3.2 2.5 0.02"/></geometry></collision>
+  </link>
+  <joint name="wall_back_fixed" type="fixed"><parent link="kitchen_frame"/><child link="wall_back"/><origin xyz="1.6 1.25 -1.51"/></joint>
+
+  <link name="wall_right">
+    <visual><geometry><box size="0.02 2.5 3.0"/></geometry><material name="wall"/></visual>
+    <collision><geometry><box size="0.02 2.5 3.0"/></geometry></collision>
+  </link>
+  <joint name="wall_right_fixed" type="fixed"><parent link="kitchen_frame"/><child link="wall_right"/><origin xyz="3.21 1.25 0"/></joint>
+
+  <link name="counter">
+    <visual><geometry><box size="3.2 0.9 0.6"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="3.2 0.9 0.6"/></geometry></collision>
+  </link>
+  <joint name="counter_fixed" type="fixed"><parent link="kitchen_frame"/><child link="counter"/><origin xyz="1.6 0.45 -1.2"/></joint>
+
+  <link name="sink">
+    <visual><geometry><box size="0.5 0.02 0.4"/></geometry><material name="steel"/></visual>
+    <collision><geometry><box size="0.5 0.02 0.4"/></geometry></collision>
+  </link>
+  <joint name="sink_fixed" type="fixed"><parent link="kitchen_frame"/><child link="sink"/><origin xyz="1.45 0.91 -1.2"/></joint>
+
+  <link name="cooktop">
+    <visual><geometry><box size="0.6 0.02 0.4"/></geometry><material name="dark"/></visual>
+    <collision><geometry><box size="0.6 0.02 0.4"/></geometry></collision>
+  </link>
+  <joint name="cooktop_fixed" type="fixed"><parent link="kitchen_frame"/><child link="cooktop"/><origin xyz="2.4 0.91 -1.2"/></joint>
+
+  <link name="wipe_zone">
+    <visual><geometry><box size="0.6 0.006 0.4"/></geometry><material name="green"/></visual>
+    <collision><geometry><box size="0.6 0.006 0.4"/></geometry></collision>
+  </link>
+  <joint name="wipe_zone_fixed" type="fixed"><parent link="kitchen_frame"/><child link="wipe_zone"/><origin xyz="0.7 0.903 -1.2"/></joint>
+
+  <link name="table_top">
+    <visual><geometry><box size="1.0 0.04 0.6"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="1.0 0.04 0.6"/></geometry></collision>
+  </link>
+  <joint name="table_top_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_top"/><origin xyz="1.75 0.70 0"/></joint>
+
+  <link name="table_leg0">
+    <visual><geometry><box size="0.06 0.68 0.06"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="0.06 0.68 0.06"/></geometry></collision>
+  </link>
+  <joint name="table_leg0_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_leg0"/><origin xyz="1.3 0.34 0.25"/></joint>
+
+  <link name="table_leg1">
+    <visual><geometry><box size="0.06 0.68 0.06"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="0.06 0.68 0.06"/></geometry></collision>
+  </link>
+  <joint name="table_leg1_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_leg1"/><origin xyz="2.2 0.34 0.25"/></joint>
+
+  <link name="table_leg2">
+    <visual><geometry><box size="0.06 0.68 0.06"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="0.06 0.68 0.06"/></geometry></collision>
+  </link>
+  <joint name="table_leg2_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_leg2"/><origin xyz="1.3 0.34 -0.25"/></joint>
+
+  <link name="table_leg3">
+    <visual><geometry><box size="0.06 0.68 0.06"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="0.06 0.68 0.06"/></geometry></collision>
+  </link>
+  <joint name="table_leg3_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_leg3"/><origin xyz="2.2 0.34 -0.25"/></joint>
+
+  <link name="table_shelf">
+    <visual><geometry><box size="1.0 0.02 0.5"/></geometry><material name="wood"/></visual>
+    <collision><geometry><box size="1.0 0.02 0.5"/></geometry></collision>
+  </link>
+  <joint name="table_shelf_fixed" type="fixed"><parent link="kitchen_frame"/><child link="table_shelf"/><origin xyz="1.75 0.34 0"/></joint>
+
+  <link name="fridge_body">
+    <visual><geometry><box size="0.6 1.8 0.7"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.6 1.8 0.7"/></geometry></collision>
+  </link>
+  <joint name="fridge_body_fixed" type="fixed"><parent link="kitchen_frame"/><child link="fridge_body"/><origin xyz="2.9 0.9 1.05"/></joint>
+
+  <!-- fridge door: hinge at (x=2.6, z=1.4), vertical axis y; positive angle opens toward the robot (-x). handle radius 0.60 m (E4) -->
+  <link name="fridge_door">
+    <visual><origin xyz="0 0.9 -0.35"/><geometry><box size="0.03 1.78 0.70"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.03 1.0 -0.60"/><geometry><box size="0.03 0.30 0.03"/></geometry><material name="steel"/></visual>
+    <collision><origin xyz="0 0.9 -0.35"/><geometry><box size="0.03 1.78 0.70"/></geometry></collision>
+  </link>
+  <joint name="fridge_door_joint" type="revolute">
+    <parent link="kitchen_frame"/><child link="fridge_door"/><origin xyz="2.6 0 1.4"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.66" effort="50" velocity="1.0"/>
+  </joint>
+
+  <!-- milk cartons: 0.08 x 0.20 x 0.08 m, 1.06 kg -->
+  <link name="milk_table">
+    <inertial><mass value="1.06"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><box size="0.08 0.20 0.08"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.08 0.20 0.08"/></geometry></collision>
+  </link>
+  <joint name="milk_table_fixed" type="fixed"><parent link="kitchen_frame"/><child link="milk_table"/><origin xyz="1.48 0.82 0"/></joint>
+
+  <link name="milk_shelf">
+    <inertial><mass value="1.06"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><box size="0.08 0.20 0.08"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.08 0.20 0.08"/></geometry></collision>
+  </link>
+  <joint name="milk_shelf_fixed" type="fixed"><parent link="kitchen_frame"/><child link="milk_shelf"/><origin xyz="1.67 0.45 0"/></joint>
+</robot>
