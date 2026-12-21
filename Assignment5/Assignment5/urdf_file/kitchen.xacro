@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Kitchen (metres, z up). Room 5 x 4, origin at the floor centre. -->
+  <material name="wood"><color rgba="0.65 0.45 0.25 1"/></material>
+  <material name="white"><color rgba="0.93 0.93 0.93 1"/></material>
+  <material name="steel"><color rgba="0.55 0.58 0.6 1"/></material>
+  <material name="black"><color rgba="0.08 0.08 0.08 1"/></material>
+  <material name="coffee"><color rgba="0.25 0.12 0.04 1"/></material>
+  <material name="green"><color rgba="0.2 0.6 0.3 1"/></material>
+  <material name="red"><color rgba="0.8 0.15 0.15 1"/></material>
+
+  <!-- Box / cylinder geometry, used for both visual and collision -->
+  <xacro:macro name="box_geom" params="size xyz mat">
+    <visual><origin xyz="${xyz}"/><geometry><box size="${size}"/></geometry><material name="${mat}"/></visual>
+    <collision><origin xyz="${xyz}"/><geometry><box size="${size}"/></geometry></collision>
+  </xacro:macro>
+  <xacro:macro name="cyl_geom" params="r h xyz mat">
+    <visual><origin xyz="${xyz}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><material name="${mat}"/></visual>
+    <collision><origin xyz="${xyz}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry></collision>
+  </xacro:macro>
+  <xacro:macro name="fix" params="child parent xyz">
+    <joint name="${parent}_to_${child}_joint" type="fixed">
+      <parent link="${parent}"/><child link="${child}"/><origin xyz="${xyz}"/>
+    </joint>
+  </xacro:macro>
+  <!-- Movable object; its link origin is at the bottom centre -->
+  <xacro:macro name="cylinder_object" params="name r h mat parent xyz">
+    <link name="${name}">
+      <xacro:cyl_geom r="${r}" h="${h}" xyz="0 0 ${h/2}" mat="${mat}"/>
+      <inertial><origin xyz="0 0 ${h/2}"/><mass value="0.3"/>
+        <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+    </link>
+    <xacro:fix child="${name}" parent="${parent}" xyz="${xyz}"/>
+  </xacro:macro>
+  <xacro:macro name="carton" params="name mat parent xyz">
+    <link name="${name}">
+      <xacro:box_geom size="0.07 0.07 0.20" xyz="0 0 0.10" mat="${mat}"/>
+      <inertial><origin xyz="0 0 0.10"/><mass value="1.0"/>
+        <inertia ixx="0.004" ixy="0" ixz="0" iyy="0.004" iyz="0" izz="0.001"/></inertial>
+    </link>
+    <xacro:fix child="${name}" parent="${parent}" xyz="${xyz}"/>
+  </xacro:macro>
+
+  <xacro:macro name="kitchen" params="parent">
+
+    <!-- Floor and two walls -->
+    <link name="room">
+      <xacro:box_geom size="5 4 0.02" xyz="0 0 -0.011" mat="steel"/>
+      <xacro:box_geom size="5 0.05 2.2" xyz="0 2.025 1.1" mat="white"/>
+      <xacro:box_geom size="0.05 4 2.2" xyz="-2.525 0 1.1" mat="white"/>
+    </link>
+    <xacro:fix child="room" parent="${parent}" xyz="0 0 0"/>
+
+    <!-- Counter: x -0.5..1.5, y 1.4..2.0, surface at z = 0.85 -->
+    <link name="counter">
+      <xacro:box_geom size="2.0 0.6 0.04" xyz="0 0 0.83" mat="wood"/>
+      <xacro:box_geom size="0.04 0.6 0.81" xyz="-0.98 0 0.405" mat="wood"/>
+      <xacro:box_geom size="0.04 0.6 0.81" xyz="0.98 0 0.405" mat="wood"/>
+      <xacro:box_geom size="2.0 0.02 0.81" xyz="0 0.29 0.405" mat="wood"/>
+    </link>
+    <xacro:fix child="counter" parent="room" xyz="0.5 1.7 0"/>
+
+    <link name="drawer">
+      <xacro:box_geom size="0.50 0.02 0.16" xyz="0 0 0" mat="white"/>
+      <xacro:box_geom size="0.46 0.45 0.02" xyz="0 0.23 -0.07" mat="wood"/>
+      <xacro:box_geom size="0.15 0.03 0.02" xyz="0 -0.025 0" mat="black"/>
+      <inertial><mass value="2"/><inertia ixx="0.04" ixy="0" ixz="0" iyy="0.04" iyz="0" izz="0.07"/></inertial>
+    </link>
+    <joint name="drawer_joint" type="prismatic">
+      <parent link="counter"/><child link="drawer"/>
+      <origin xyz="0 -0.29 0.70"/><axis xyz="0 -1 0"/>
+      <limit lower="0" upper="0.35" effort="50" velocity="0.2"/>
+    </joint>
+    <xacro:cylinder_object name="spoon" r="0.008" h="0.01" mat="steel" parent="drawer" xyz="0 0.15 -0.06"/>
+
+    <link name="sink">
+      <xacro:box_geom size="0.45 0.40 0.01" xyz="0 0 0.005" mat="steel"/>
+      <xacro:cyl_geom r="0.015" h="0.25" xyz="0 0.23 0.125" mat="steel"/>
+    </link>
+    <xacro:fix child="sink" parent="counter" xyz="0.65 0 0.85"/>
+
+    <link name="stove">
+      <xacro:box_geom size="0.50 0.45 0.02" xyz="0 0 0.01" mat="black"/>
+    </link>
+    <xacro:fix child="stove" parent="counter" xyz="0.05 0 0.85"/>
+    <xacro:cylinder_object name="pan" r="0.12" h="0.04" mat="steel" parent="stove" xyz="0 0 0.02"/>
+
+    <!-- Destination container (Eva's mug) with coffee, and batter bowl -->
+    <xacro:cylinder_object name="container_mug" r="0.04" h="0.10" mat="red" parent="counter" xyz="-0.55 -0.15 0.85"/>
+    <xacro:cylinder_object name="coffee_content" r="0.035" h="0.002" mat="coffee" parent="container_mug" xyz="0 0 0.10"/>
+    <xacro:cylinder_object name="batter_bowl" r="0.055" h="0.08" mat="white" parent="counter" xyz="-0.28 -0.12 0.85"/>
+
+    <!-- Fridge: hollow body, front faces -y -->
+    <link name="fridge">
+      <xacro:box_geom size="0.60 0.02 1.80" xyz="0 0.29 0.90" mat="white"/>
+      <xacro:box_geom size="0.02 0.58 1.80" xyz="-0.29 -0.01 0.90" mat="white"/>
+      <xacro:box_geom size="0.02 0.58 1.80" xyz="0.29 -0.01 0.90" mat="white"/>
+      <xacro:box_geom size="0.56 0.58 0.04" xyz="0 -0.01 0.02" mat="white"/>
+      <xacro:box_geom size="0.56 0.58 0.04" xyz="0 -0.01 1.78" mat="white"/>
+      <xacro:box_geom size="0.56 0.40 0.02" xyz="0 0.08 0.60" mat="steel"/>
+      <xacro:box_geom size="0.56 0.40 0.02" xyz="0 0.08 1.10" mat="steel"/>
+    </link>
+    <xacro:fix child="fridge" parent="room" xyz="-1.5 1.68 0"/>
+
+    <!-- Door hinged on the left front edge; negative angle opens into the room -->
+    <link name="fridge_door">
+      <xacro:box_geom size="0.60 0.04 1.80" xyz="0.30 -0.02 0.90" mat="white"/>
+      <xacro:box_geom size="0.48 0.12 0.02" xyz="0.30 0.06 0.64" mat="steel"/>
+      <xacro:box_geom size="0.03 0.04 0.40" xyz="0.54 -0.06 1.00" mat="black"/>
+      <inertial><origin xyz="0.3 0 0.9"/><mass value="8"/>
+        <inertia ixx="2.2" ixy="0" ixz="0" iyy="2.4" iyz="0" izz="0.25"/></inertial>
+    </link>
+    <joint name="fridge_door_joint" type="revolute">
+      <parent link="fridge"/><child link="fridge_door"/>
+      <origin xyz="-0.30 -0.30 0"/><axis xyz="0 0 1"/>
+      <limit lower="-1.9" upper="0" effort="40" velocity="0.5"/>
+    </joint>
+
+    <!-- Source containers in the door: A = opened whole milk, B = unopened oat drink -->
+    <xacro:carton name="container_carton_a" mat="white" parent="fridge_door" xyz="0.22 0.07 0.65"/>
+    <xacro:carton name="container_carton_b" mat="green" parent="fridge_door" xyz="0.38 0.07 0.65"/>
+
+    <!-- Dining table (surface z = 0.75) and Eva's chair -->
+    <link name="table">
+      <xacro:box_geom size="1.0 0.7 0.04" xyz="0 0 0.73" mat="wood"/>
+      <xacro:box_geom size="0.05 0.05 0.71" xyz="0.45 0.30 0.355" mat="wood"/>
+      <xacro:box_geom size="0.05 0.05 0.71" xyz="-0.45 0.30 0.355" mat="wood"/>
+      <xacro:box_geom size="0.05 0.05 0.71" xyz="0.45 -0.30 0.355" mat="wood"/>
+      <xacro:box_geom size="0.05 0.05 0.71" xyz="-0.45 -0.30 0.355" mat="wood"/>
+    </link>
+    <xacro:fix child="table" parent="room" xyz="0.8 -0.8 0"/>
+
+    <link name="chair">
+      <xacro:box_geom size="0.45 0.45 0.45" xyz="0 0 0.225" mat="black"/>
+      <xacro:box_geom size="0.45 0.04 0.45" xyz="0 -0.205 0.675" mat="black"/>
+    </link>
+    <xacro:fix child="chair" parent="room" xyz="0.8 -1.45 0"/>
+
+  </xacro:macro>
+</robot>

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+hypothesis profile 'default'
+rootdir: /mnt/user-data/outputs/Assignment5
+plugins: platformdirs-4.13.0, typeguard-4.7.0, hypothesis-6.173.2, anyio-4.16.0, jaxtyping-0.3.11, order-1.5.0
+collecting ... collected 18 items
+
+test_sdt.py::test_urdf_is_a_single_tree PASSED                           [  5%]
+test_sdt.py::test_urdf_matches_xacro PASSED                              [ 11%]
+test_sdt.py::test_every_joint_has_an_actuator_and_camera_exists PASSED   [ 16%]
+test_sdt.py::test_objects_rest_on_the_table PASSED                       [ 22%]
+test_sdt.py::test_robot_holds_start_posture PASSED                       [ 27%]
+test_sdt.py::test_position_joint_reaches_target[vertical_arm_joint-0.2] PASSED [ 33%]
+test_sdt.py::test_position_joint_reaches_target[vertical_arm_joint-0.8] PASSED [ 38%]
+test_sdt.py::test_position_joint_reaches_target[horizontal_arm_joint-0.6] PASSED [ 44%]
+test_sdt.py::test_position_joint_reaches_target[left_finger_joint-0.0] PASSED [ 50%]
+test_sdt.py::test_position_joint_reaches_target[right_finger_joint-0.0] PASSED [ 55%]
+test_sdt.py::test_position_joint_reaches_target[fridge_door_joint--1.2] PASSED [ 61%]
+test_sdt.py::test_position_joint_reaches_target[drawer_joint-0.25] PASSED [ 66%]
+test_sdt.py::test_base_drives_and_stops[base_x_joint--0.2] PASSED        [ 72%]
+test_sdt.py::test_base_drives_and_stops[base_y_joint-0.2] PASSED         [ 77%]
+test_sdt.py::test_base_drives_and_stops[base_yaw_joint-0.5] PASSED       [ 83%]
+test_sdt.py::test_camera_sees_the_milk PASSED                            [ 88%]
+test_sdt.py::test_pick_hold_and_place_back PASSED                        [ 94%]
+test_sdt.py::test_weak_grip_does_not_lift PASSED                         [100%]
+
+============================= 18 passed in 38.87s ==============================
