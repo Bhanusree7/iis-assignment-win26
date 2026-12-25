@@ -6,6 +6,7 @@ Assignment 2: 2.25/3
 - Incomplete or no model of kitchen
 - Fixed base does not support complete model of kitchen
 
-Assignment 3: 3/3 Excellent! 
+Assignment 3: 2.95/3 Excellent! 
 
+- state estimation is performed by ME not from the BWS.
 - Warnings: SDT Vs Logic is only of practical matter. Logic can support subsymbolic computation.
